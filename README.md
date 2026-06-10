@@ -176,11 +176,10 @@ git init
 git add .
 git commit -m "Complete Intro to DevOps final assignment"
 git branch -M main
-git remote add origin https://github.com/<your-username>/<your-repo>.git
+git remote add origin https://github.com/baovietz98/intro-devops-final-assignment.git
 git push -u origin main
 ```
 
-Thay `<your-username>` và `<your-repo>` bằng tài khoản GitHub của bạn.
 
 ## 9. Nội dung cần nộp
 

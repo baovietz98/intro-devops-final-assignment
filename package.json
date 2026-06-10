@@ -1,0 +1,23 @@
+{
+  "name": "intro-devops-final-assignment",
+  "version": "1.0.0",
+  "description": "Sample REST API for Intro to DevOps final assignment.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test",
+    "lint": "node scripts/lint.js"
+  },
+  "keywords": [
+    "devops",
+    "docker",
+    "circleci",
+    "prometheus",
+    "grafana"
+  ],
+  "author": "Student",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}

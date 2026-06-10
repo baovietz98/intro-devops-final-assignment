@@ -1,0 +1,20 @@
+groups:
+  - name: intro-devops-api-alerts
+    rules:
+      - alert: ApiDown
+        expr: up{job="intro-devops-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Intro DevOps API is down"
+          description: "Prometheus cannot scrape the API metrics endpoint."
+
+      - alert: HighServerErrorRate
+        expr: sum(rate(app_http_requests_total{status=~"5.."}[2m])) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API has server errors"
+          description: "The API returned HTTP 5xx responses during the last two minutes."

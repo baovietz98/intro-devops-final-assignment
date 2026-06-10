@@ -1,0 +1,65 @@
+version: 2.1
+
+commands:
+  notify_slack:
+    parameters:
+      result:
+        type: string
+    steps:
+      - run:
+          name: Notify Slack
+          when: always
+          command: |
+            if [ -z "$SLACK_WEBHOOK_URL" ]; then
+              echo "SLACK_WEBHOOK_URL is not configured. Skip notification."
+              exit 0
+            fi
+
+            curl -X POST -H "Content-type: application/json" \
+              --data "{\"text\":\"Intro DevOps pipeline << parameters.result >> for ${CIRCLE_PROJECT_USERNAME}/${CIRCLE_PROJECT_REPONAME} on branch ${CIRCLE_BRANCH}. Build: ${CIRCLE_BUILD_URL}\"}" \
+              "$SLACK_WEBHOOK_URL"
+
+jobs:
+  test:
+    docker:
+      - image: cimg/node:20.16
+    steps:
+      - checkout
+      - run:
+          name: Show Node version
+          command: node --version
+      - run:
+          name: Run lint
+          command: npm run lint
+      - run:
+          name: Run unit tests
+          command: npm test
+      - notify_slack:
+          result: "finished"
+
+  docker-build:
+    docker:
+      - image: cimg/base:2024.07
+    steps:
+      - checkout
+      - setup_remote_docker:
+          docker_layer_caching: true
+      - run:
+          name: Build Docker image
+          command: docker build -t intro-devops-api:${CIRCLE_SHA1:0:7} .
+      - run:
+          name: Smoke test Docker image
+          command: |
+            docker run -d --name intro-devops-api -p 3000:3000 intro-devops-api:${CIRCLE_SHA1:0:7}
+            sleep 5
+            docker exec intro-devops-api wget -qO- http://127.0.0.1:3000/health
+      - notify_slack:
+          result: "docker-build finished"
+
+workflows:
+  build-test-and-package:
+    jobs:
+      - test
+      - docker-build:
+          requires:
+            - test

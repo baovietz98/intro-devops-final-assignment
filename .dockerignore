@@ -1,0 +1,8 @@
+node_modules
+coverage
+.git
+.circleci
+docs
+monitoring/grafana/dashboards/*.png
+docker-data
+npm-debug.log*
